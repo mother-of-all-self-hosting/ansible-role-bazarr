@@ -66,6 +66,7 @@
               {{ bazarr_container_network }}
           register: bazarr_network_deletion_result
           changed_when: bazarr_container_network in bazarr_network_deletion_result.stdout
+          failed_when: bazarr_network_deletion_result.rc != 0 and 'not found' not in bazarr_network_deletion_result.stderr
 
 - name: Check existence of Bazarr local data path
   ansible.builtin.stat:
