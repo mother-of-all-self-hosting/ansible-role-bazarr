@@ -230,7 +230,7 @@ bazarr_container_cleanup_command: |
   echo "Failed to remove stale container {{ bazarr_identifier }} after {{ bazarr_container_cleanup_timeout_seconds }} attempts" >&2;
   exit 1
 
-bazarr_arch: amd64
+bazarr_architecture: amd64
 
 # Specify the timezone
 bazarr_environment_variables_tz: UTC
