@@ -26,12 +26,12 @@
     # here rather than read back out of the inventory, so that a verify run
     # compares the running container against something stated, not against
     # whatever the scenario happens to say at the time.
-    bazarr_expected_uid: 1717
-    bazarr_expected_gid: 1717
-    bazarr_expected_hostname: localhost
-    bazarr_expected_path_prefix: /bazarr-ui
-    bazarr_expected_timezone: Asia/Tokyo
-    bazarr_expected_timezone_abbreviation: JST
+    bazarr_verify_uid: 1717
+    bazarr_verify_gid: 1717
+    bazarr_verify_hostname: localhost
+    bazarr_verify_path_prefix: /bazarr-ui
+    bazarr_verify_timezone: Asia/Tokyo
+    bazarr_verify_timezone_abbreviation: JST
 
     bazarr_verify_units:
       - bazarr.service
@@ -182,9 +182,9 @@
         - name: Assert that the role's uid and gid reached the container
           ansible.builtin.assert:
             that:
-              - bazarr_container.Config.User == (bazarr_expected_uid | string) ~ ':' ~ (bazarr_expected_gid | string)
-              - ('PUID=' ~ bazarr_expected_uid) in bazarr_container.Config.Env
-              - ('PGID=' ~ bazarr_expected_gid) in bazarr_container.Config.Env
+              - bazarr_container.Config.User == (bazarr_verify_uid | string) ~ ':' ~ (bazarr_verify_gid | string)
+              - ('PUID=' ~ bazarr_verify_uid) in bazarr_container.Config.Env
+              - ('PGID=' ~ bazarr_verify_gid) in bazarr_container.Config.Env
             fail_msg: >-
               The container runs as {{ bazarr_container.Config.User }}
               with {{ bazarr_container.Config.Env | select('match', 'P[UG]ID=') | list }}
@@ -193,9 +193,9 @@
         - name: Assert that the role's timezone reached the container environment
           ansible.builtin.assert:
             that:
-              - ('TZ=' ~ bazarr_expected_timezone) in bazarr_container.Config.Env
-            fail_msg: "templates/env.j2 did not put TZ={{ bazarr_expected_timezone }} on the container"
-            success_msg: "The container environment carries TZ={{ bazarr_expected_timezone }}"
+              - ('TZ=' ~ bazarr_verify_timezone) in bazarr_container.Config.Env
+            fail_msg: "templates/env.j2 did not put TZ={{ bazarr_verify_timezone }} on the container"
+            success_msg: "The container environment carries TZ={{ bazarr_verify_timezone }}"
 
         - name: Assert that the container image is the pinned version
           ansible.builtin.assert:
@@ -223,11 +223,11 @@
           ansible.builtin.assert:
             that:
               - bazarr_container.Config.Labels['traefik.enable'] == 'true'
-              - bazarr_container.Config.Labels['traefik.http.routers.bazarr.rule'] == 'Host(`' ~ bazarr_expected_hostname ~ '`) && PathPrefix(`' ~ bazarr_expected_path_prefix ~ '`)'
-              - bazarr_container.Config.Labels['traefik.http.middlewares.bazarr-strip-prefix.stripprefix.prefixes'] == bazarr_expected_path_prefix
+              - bazarr_container.Config.Labels['traefik.http.routers.bazarr.rule'] == 'Host(`' ~ bazarr_verify_hostname ~ '`) && PathPrefix(`' ~ bazarr_verify_path_prefix ~ '`)'
+              - bazarr_container.Config.Labels['traefik.http.middlewares.bazarr-strip-prefix.stripprefix.prefixes'] == bazarr_verify_path_prefix
               - bazarr_container.Config.Labels['traefik.http.services.bazarr.loadbalancer.server.port'] == '6767'
             fail_msg: "The Traefik labels are not what templates/labels.j2 should have produced: {{ bazarr_container.Config.Labels }}"
-            success_msg: "The Traefik labels route {{ bazarr_expected_hostname }}{{ bazarr_expected_path_prefix }} to port 6767"
+            success_msg: "The Traefik labels route {{ bazarr_verify_hostname }}{{ bazarr_verify_path_prefix }} to port 6767"
 
         - name: Assert that the additional labels and extra arguments reached the container
           ansible.builtin.assert:
@@ -253,13 +253,13 @@
         - name: Assert that the Bazarr process runs in the role's timezone, as the role's user
           ansible.builtin.assert:
             that:
-              - bazarr_process_identity.stdout_lines[0] == bazarr_expected_timezone_abbreviation
-              - bazarr_process_identity.stdout_lines[1] == bazarr_expected_uid | string
-              - bazarr_process_identity.stdout_lines[2] == bazarr_expected_gid | string
+              - bazarr_process_identity.stdout_lines[0] == bazarr_verify_timezone_abbreviation
+              - bazarr_process_identity.stdout_lines[1] == bazarr_verify_uid | string
+              - bazarr_process_identity.stdout_lines[2] == bazarr_verify_gid | string
             fail_msg: >-
               The container reports zone/uid/gid {{ bazarr_process_identity.stdout_lines }},
-              expected [{{ bazarr_expected_timezone_abbreviation }},
-              {{ bazarr_expected_uid }}, {{ bazarr_expected_gid }}]
+              expected [{{ bazarr_verify_timezone_abbreviation }},
+              {{ bazarr_verify_uid }}, {{ bazarr_verify_gid }}]
             success_msg: >-
               The Bazarr process runs in {{ bazarr_process_identity.stdout_lines[0] }}
               as {{ bazarr_process_identity.stdout_lines[1] }}:{{ bazarr_process_identity.stdout_lines[2] }}
