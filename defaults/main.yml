@@ -21,6 +21,8 @@ bazarr_data_path: "{{ bazarr_base_path }}/data"
 # renovate: datasource=docker depName=ghcr.io/linuxserver/bazarr versioning=semver
 bazarr_version: 1.6.2
 
+bazarr_architecture: amd64
+
 bazarr_uid: ""
 bazarr_gid: ""
 
@@ -39,6 +41,13 @@ bazarr_container_image_tag: "{{ bazarr_version }}"
 bazarr_container_image_registry_prefix: "{{ bazarr_container_image_registry_prefix_upstream }}"
 bazarr_container_image_registry_prefix_upstream: "{{ bazarr_container_image_registry_prefix_upstream_default }}"
 bazarr_container_image_registry_prefix_upstream_default: ghcr.io/
+
+bazarr_container_image_self_build: false
+bazarr_container_image_self_build_name: "linuxserver/docker-bazarr:{{ bazarr_container_image_self_build_repo_version }}"
+bazarr_container_image_self_build_repo: "https://github.com/linuxserver/docker-bazarr.git"
+bazarr_container_image_self_build_repo_version: master
+bazarr_container_image_self_build_src_files_path: "{{ bazarr_base_path }}/docker-src"
+bazarr_container_image_self_build_dockerfile: "{{ 'Dockerfile' if bazarr_architecture == 'amd64' else 'Dockerfile.aarch64' }}"  # arm32 is not supported
 
 # The base container network. It will be auto-created by this role if it doesn't exist already.
 bazarr_container_network: "{{ bazarr_identifier }}"
@@ -229,8 +238,6 @@ bazarr_container_cleanup_command: |
   done;
   echo "Failed to remove stale container {{ bazarr_identifier }} after {{ bazarr_container_cleanup_timeout_seconds }} attempts" >&2;
   exit 1
-
-bazarr_architecture: amd64
 
 # Specify the timezone
 bazarr_environment_variables_tz: UTC
