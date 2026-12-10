@@ -43,7 +43,7 @@ pip3 install -r ./molecule/requirements.txt
 
 ## Scenarios
 
-Currently there is one testing scenario available.
+Currently these testing scenarios are available:
 
 ### `default`
 
@@ -56,6 +56,10 @@ Here is a synopsis of what a successful run proves. Check the scenario itself fo
 - The API is guarded with the key Bazarr generates
 - State lands on the role's data path
 - Bazarr listens where the role publishes
+
+### `default-stale-container`
+
+Tests that Bazarr is still considered to need a restart when its configuration changed, but the service was not restarted afterwards (e.g. because a previous run failed midway).
 
 ## Running
 
