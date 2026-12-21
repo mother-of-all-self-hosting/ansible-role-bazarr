@@ -112,7 +112,6 @@ bazarr_container_labels_traefik_additional_response_headers: "{{ bazarr_containe
 bazarr_container_labels_traefik_additional_response_headers_auto: |
   {{
     {}
-    | combine ({'X-XSS-Protection': bazarr_http_header_xss_protection} if bazarr_http_header_xss_protection else {})
     | combine ({'X-Content-Type-Options': bazarr_http_header_content_type_options} if bazarr_http_header_content_type_options else {})
     | combine ({'Content-Security-Policy': bazarr_http_header_content_security_policy} if bazarr_http_header_content_security_policy else {})
     | combine ({'Permissions-Policy': bazarr_http_header_permissions_policy} if bazarr_http_header_permissions_policy else {})
@@ -149,14 +148,6 @@ bazarr_process_extra_arguments: "{{ bazarr_process_extra_arguments_auto + bazarr
 bazarr_process_extra_arguments_auto: []
 bazarr_process_extra_arguments_custom: []
 
-# Specifies the value of the `X-XSS-Protection` header
-# Stops pages from loading when they detect reflected cross-site scripting (XSS) attacks.
-#
-# Learn more about it is here:
-# - https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-XSS-Protection
-# - https://portswigger.net/web-security/cross-site-scripting/reflected
-bazarr_http_header_xss_protection: "1; mode=block"
-
 # Specifies the value of the `X-Content-Type-Options` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options
 bazarr_http_header_content_type_options: nosniff
@@ -167,22 +158,11 @@ bazarr_http_header_content_security_policy: frame-ancestors 'self'
 
 # Specifies the value of the `Permissions-Policy` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Permissions-Policy
-bazarr_http_header_permissions_policy: "{{ 'interest-cohort=()' if bazarr_floc_optout_enabled else '' }}"
+bazarr_http_header_permissions_policy: ""
 
 # Specifies the value of the `Strict-Transport-Security` header.
 # See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security
 bazarr_http_header_strict_transport_security: "max-age=31536000; includeSubDomains{{ '; preload' if bazarr_hsts_preload_enabled else '' }}"
-
-# Controls whether to send a "Permissions-Policy interest-cohort=();" header along with all responses
-#
-# Learn more about what it is here:
-# - https://www.eff.org/deeplinks/2021/03/googles-floc-terrible-idea
-# - https://paramdeo.com/blog/opting-your-website-out-of-googles-floc-network
-# - https://amifloced.org/
-#
-# Of course, a better solution is to just stop using browsers (like Chrome), which participate in such tracking practices.
-# See: `bazarr_http_header_permissions_policy`
-bazarr_floc_optout_enabled: true
 
 # Controls if HSTS preloading is enabled
 #
